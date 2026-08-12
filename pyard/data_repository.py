@@ -49,7 +49,11 @@ from .misc import (
     number_of_fields,
     get_1field_allele,
 )
-from .serology import broad_splits_dna_mapping, SerologyMapping
+from .serology import (
+    broad_splits_dna_mapping,
+    SerologyMapping,
+    serology_locus_prefix,
+)
 from .simple_table import Table
 from .smart_sort import smart_sort_comparator
 
@@ -359,13 +363,15 @@ def to_serological_name(locus_name: str):
       A*1 -> A1
       ...
       DRB5*51 -> DR51
+      DQA1*01 -> DQA01
     :param locus_name: DNA Locus Name
     :return: Serological equivalent
     """
     locus, sero_number = locus_name.split("*")
-    sero_locus = locus[:2]
-    if sero_locus == "C":
-        sero_locus = "Cw"
+    # Most loci use the first two characters of the locus name, but the class
+    # II alpha chains need their own prefix to stay out of the beta chain's
+    # namespace. See `serology_locus_prefix`.
+    sero_locus = serology_locus_prefix.get(locus, locus[:2])
     sero_name = sero_locus + sero_number
     return sero_name
 

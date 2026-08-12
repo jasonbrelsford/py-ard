@@ -38,6 +38,17 @@ Feature: Serology Reduction
       | DRB1*07:34:02 | S     | DR7            |
       | DRB4*01:03N   | S     | X              |
 
+    # DQA1 antigens are only assigned in rel_dna_ser.txt from IPD-IMGT/HLA
+    # 3.64.0 onwards, so reducing a DQA1 allele can't be exercised here --
+    # these tests are pinned to 3.44.0. tests/unit/test_to_serological_name.py
+    # covers the naming itself, which doesn't depend on the database version.
+    Examples: DQB1 keeps the DQ prefix now that DQA1 has its own
+
+      | Allele     | Level | Redux Serology |
+      | DQB1*02:01 | S     | DQ2            |
+      | DQB1*06:02 | S     | DQ1/DQ6        |
+      | DQB1*03:01 | S     | DQ3/DQ7        |
+
   Scenario Outline: Serology without corresponding allele_list
 
     Given the allele as <Allele>
@@ -65,6 +76,9 @@ Feature: Serology Reduction
       | A101     | Invalid  |
       | DQ8      | Valid    |
       | DQ20     | InValid  |
+      | DQA01    | Valid    |
+      | DQA06    | Valid    |
+      | DQA09    | InValid  |
       | DPw6     | Valid    |
       | DPw7     | InValid  |
 
@@ -94,3 +108,6 @@ Feature: Serology Reduction
       | DQ7      | DQB1*03:XX |
       | DQ8      | DQB1*03:XX |
       | DQ9      | DQB1*03:XX |
+      | DQA01    | DQA1*01:XX |
+      | DQA02    | DQA1*02:XX |
+      | DQA05    | DQA1*05:XX |

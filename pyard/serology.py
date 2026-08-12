@@ -97,7 +97,24 @@ serology_locus_mapping = {
     "Dw": "D",
     "DR": "DRB1",
     "DQ": "DQB1",
+    "DQA": "DQA1",
     "DPw": "DPB1",
+}
+
+# Serology prefixes that can't be derived by truncating the locus name to its
+# first two characters.
+#
+# Class II molecules are heterodimers and, as of the 2026 Nomenclature Report,
+# each chain carries its own serological designation. An alpha chain locus
+# therefore can't share a prefix with its beta chain counterpart, or the two
+# collide in the same namespace (DQA1*01 and DQB1*01 both becoming 'DQ01').
+#
+# Loci absent from this mapping keep the two-character default (A, B, DRB1 ->
+# DR, DQB1 -> DQ, ...).
+serology_locus_prefix = {
+    "C": "Cw",
+    "DQA1": "DQA",
+    "DQA2": "DQA",
 }
 
 
@@ -265,6 +282,10 @@ class SerologyMapping:
             "DR52",
             "DR53",
         ],
+        # DQA antigens are zero padded, unlike the DQ (DQB1) antigens they
+        # pair with. This follows the naming used by the WHO Nomenclature
+        # Committee, e.g. the DQA02~DQ2 heterodimer.
+        "DQA1": ["DQA01", "DQA02", "DQA03", "DQA04", "DQA05", "DQA06"],
         "DQB1": ["DQ1", "DQ2", "DQ3", "DQ4", "DQ5", "DQ6", "DQ7", "DQ8", "DQ9"],
         "DPB1": ["DPw1", "DPw2", "DPw3", "DPw4", "DPw5", "DPw6"],
     }
