@@ -1,3 +1,11 @@
+<a id="unreleased"></a>
+# Unreleased
+
+## What's Changed
+* DQA1 serology is named `DQA01` to `DQA06`, as in the [2026 WHO Nomenclature report](https://doi.org/10.1111/tan.70595). S reduction of DQA1 alleles used to give `DQ01` to `DQ06`, which clashed with DQB1 serology. **Breaking:** `DQ01` to `DQ06` are no longer DQA1 serology. Cached databases are rebuilt on first use to pick up the new names.
+* DQ heterodimer names ([#396](https://github.com/nmdp-bioinformatics/py-ard/issues/396)): `is_dq_heterodimer`, `dq_heterodimer_names` and `dq_heterodimer_to_glstring`, with the WHO-recognised `DQA~DQ` antigens and the literature names `DQ2.5`, `DQ2.2` and `DQ8.1`.
+
+
 <a id="2.4.6"></a>
 # [2.4.6 Fix missing `DRBX`](https://github.com/nmdp-bioinformatics/py-ard/releases/tag/2.4.6) - 2026-11-21
 
