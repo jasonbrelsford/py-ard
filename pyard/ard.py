@@ -4,7 +4,7 @@ import functools
 import sys
 
 from . import data_repository as dr
-from . import db, smart_sort
+from . import db, heterodimer, smart_sort
 from .config import ARDConfig
 from .constants import (
     DEFAULT_CACHE_SIZE,
@@ -297,6 +297,28 @@ class ARD:
 
     def v2_to_v3(self, v2_allele: str) -> str:
         return self.v2_handler.map_v2_to_v3(v2_allele)
+
+    def is_dq_heterodimer(self, name: str) -> bool:
+        """Is ``name`` a DQ heterodimer name, e.g. ``DQA05~DQ2`` or ``DQ2.5``?"""
+        return heterodimer.is_dq_heterodimer_name(self, name)
+
+    def dq_heterodimer_to_glstring(
+        self, name: str, redux_type: VALID_REDUCTION_TYPE = "lgx"
+    ) -> str:
+        """
+        Expand a DQ heterodimer name to a DQA1~DQB1 GL String.
+
+        Eg: ``DQ2.5`` -> ``DQA1*05:01~DQB1*02:01``
+        """
+        return heterodimer.dq_heterodimer_to_glstring(self, name, redux_type)
+
+    def dq_heterodimer_names(self, glstring: str, recognised_only: bool = True) -> list:
+        """
+        Find heterodimer names for a DQA1~DQB1 pair.
+
+        Eg: ``DQA1*05:01~DQB1*02:01`` -> ``["DQA05~DQ2", "DQ2.5"]``
+        """
+        return heterodimer.dq_heterodimer_names(self, glstring, recognised_only)
 
     # Keep existing methods that don't fit into handlers
     def validate(self, glstring: str) -> bool:

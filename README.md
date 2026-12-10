@@ -351,6 +351,30 @@ ard.redux("B*44:450", "hats")
 # => '4402'
 ```
 
+### DQ heterodimer names
+
+DQA1 specificities are named `DQA01` to `DQA06`, and DQA1~DQB1 heterodimer
+antigens are written with the GL String haplotype operator, e.g. `DQA05~DQ2`
+([WHO Nomenclature Committee report, 2026](https://doi.org/10.1111/tan.70595)).
+A few names from the literature, such as `DQ2.5`, are mapped to the allele
+pair their source defines.
+
+```python
+ard.redux("DQA1*05:01~DQB1*02:01", "S")
+# => 'DQA05~DQ2'
+
+ard.dq_heterodimer_names("DQA1*05:01~DQB1*02:01")
+# => ['DQA05~DQ2', 'DQ2.5']
+
+ard.dq_heterodimer_to_glstring("DQ2.5")
+# => 'DQA1*05:01~DQB1*02:01'
+
+ard.dq_heterodimer_to_glstring("DQA03~DQ8")
+# => 'DQA1*03:01~DQB1*03:02/DQB1*03:05/DQB1*03:10'
+```
+
+The literature names and their sources are in `pyard/heterodimer.py`.
+
 ### Additional Methods
 
 Validate a GL String:
