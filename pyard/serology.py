@@ -98,7 +98,16 @@ serology_locus_mapping = {
     "Dw": "D",
     "DR": "DRB1",
     "DQ": "DQB1",
+    "DQA": "DQA1",
     "DPw": "DPB1",
+}
+
+# Loci whose serological names don't use the first two letters of the locus.
+# DQA1 specificities are named DQA01, DQA02, ... so they stay apart from the
+# DQB1-encoded DQ1-DQ9 (WHO Nomenclature Committee report, Marsh et al. 2026,
+# doi:10.1111/tan.70595, section 2.1).
+serology_prefix_by_locus = {
+    "DQA1": "DQA",
 }
 
 
@@ -266,6 +275,7 @@ class SerologyMapping:
             "DR52",
             "DR53",
         ],
+        "DQA1": ["DQA01", "DQA02", "DQA03", "DQA04", "DQA05", "DQA06"],
         "DQB1": ["DQ1", "DQ2", "DQ3", "DQ4", "DQ5", "DQ6", "DQ7", "DQ8", "DQ9"],
         "DPB1": ["DPw1", "DPw2", "DPw3", "DPw4", "DPw5", "DPw6"],
     }

@@ -351,6 +351,54 @@ ard.redux("B*44:450", "hats")
 # => '4402'
 ```
 
+### DQ heterodimer names
+
+DQA1 specificities are named `DQA01` to `DQA06`, and DQA1~DQB1 heterodimer
+antigens are written with the GL String haplotype operator, e.g. `DQA05~DQ2`
+([WHO Nomenclature Committee report, 2026](https://doi.org/10.1111/tan.70595)).
+
+```python
+ard.redux("DQA1*05:01~DQB1*02:01", "S")
+# => 'DQA05~DQ2'
+
+ard.dq_heterodimer_names("DQA1*05:01~DQB1*02:01")
+# => ['DQA05~DQ2', 'DQ2.5']
+
+ard.dq_heterodimer_names("DQA1*05:05~DQB1*02:02")
+# => ['DQA05~DQ2', 'DQ2.5']
+
+ard.dq_heterodimer_to_glstring("DQ8.1")
+# => 'DQA1*03:01~DQB1*03:02'
+
+ard.dq_heterodimer_to_glstring("DQA03~DQ8")
+# => 'DQA1*03:01/DQA1*03:05/...~DQB1*03:02/DQB1*03:05/DQB1*03:10/...'
+```
+
+By default only the 15 cis-encoded antigens in the report are accepted or
+returned. Pass `recognised_only=False` to `is_dq_heterodimer`,
+`dq_heterodimer_names` or `dq_heterodimer_to_glstring` to include trans pairs
+such as `DQA01~DQ2`.
+
+Antigens are expanded with HATS, so both chains cover their whole allele group.
+Databases built from IPD-IMGT/HLA versions before 3.64.0 have no HATS, and fall
+back to the WMDA serology assignments, which give each DQA1 specificity only a
+few alleles.
+
+A few names from the literature are included, each with the publication that
+defines it. A name covers what its source defines:
+
+| Name    | Covers                                   | Source                                                         |
+|---------|------------------------------------------|----------------------------------------------------------------|
+| `DQ2.5` | any `DQA05~DQ2` pair, cis or trans       | [Megiorni 2012](https://doi.org/10.1186/1423-0127-19-88)        |
+| `DQ2.2` | `DQA1*02:01~DQB1*02:02`, compared at lgx | [Selleski 2018](https://doi.org/10.1590/S0004-2803.201800000-16) |
+| `DQ8.1` | `DQA1*03:01~DQB1*03:02`, compared at lgx | [Atanasova 2023](https://doi.org/10.3390/molecules29010138)      |
+
+Exact pairs are compared at lgx, so `DQB1*02:02`, which shares its ARD with
+`DQB1*02:01`, shows as `DQB1*02:01` when `DQ2.2` is expanded. A name is only
+given when the typing settles it: `DQA1*05:01/DQA1*05:05~DQB1*02:01` is
+`DQ2.5`, but `DQA1*02:01/DQA1*05:01~DQB1*02:01` gets the two antigens it could
+be and no literature name.
+
 ### Additional Methods
 
 Validate a GL String:

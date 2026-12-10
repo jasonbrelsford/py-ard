@@ -120,6 +120,11 @@ include = [
     "/HISTORY.rst",
 ]
 
+[tool.pytest.ini_options]
+markers = [
+    "integration: builds or reuses a real IPD-IMGT/HLA database",
+]
+
 [tool.ruff]
 lint.ignore = ["F811"]
 exclude = [ "venv", ".venv", ".git", "__pycache__", "build", "dist", "docs", ]

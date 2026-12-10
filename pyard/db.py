@@ -445,6 +445,22 @@ def find_hats(connection: sqlite3.Connection, allele: str) -> str | None:
     return None
 
 
+def hats_to_alleles(connection: sqlite3.Connection, hats: str, locus: str) -> list[str]:
+    """
+    Find the alleles of a locus that have the given HATS value.
+
+    :param connection: db connection of type sqlite.Connection
+    :param hats: HATS value as stored, e.g. ``05`` for DQA1 or ``2`` for DQB1
+    :param locus: locus of the alleles, e.g. ``DQA1``
+    :return: alleles with that HATS value
+    """
+    query = "SELECT allele FROM antigen_specifities WHERE hats = ? AND allele LIKE ?"
+    cursor = connection.execute(query, (hats, f"{locus}*%"))
+    results = [row[0] for row in cursor.fetchall()]
+    cursor.close()
+    return results
+
+
 def find_common_hats_alleles(
     connection: sqlite3.Connection, alleles: list[str]
 ) -> list[str]:
@@ -467,6 +483,51 @@ def find_common_hats_alleles(
     results = [row[0] for row in cursor.fetchall()]
     cursor.close()
     return results
+
+
+def get_data_version(connection: sqlite3.Connection, name: str) -> int:
+    """
+    Version of the data py-ard generated for ``name``, or 0 if not recorded.
+
+    The IPD-IMGT/HLA version is kept in ``user_version``. These versions track
+    how py-ard itself built a table, so a cached database can be rebuilt when
+    a newer py-ard writes that table differently.
+
+    :param connection: db connection of type sqlite.Connection
+    :param name: name of the generated data, e.g. ``serology_mapping``
+    :return: version number
+    """
+    if not table_exists(connection, "data_versions"):
+        return 0
+    query = "SELECT version FROM data_versions WHERE name = ?"
+    cursor = connection.execute(query, (name,))
+    result = cursor.fetchone()
+    cursor.close()
+    if result:
+        return result[0]
+    return 0
+
+
+def set_data_version(connection: sqlite3.Connection, name: str, version: int):
+    """
+    Record the version of the data py-ard generated for ``name``.
+
+    :param connection: db connection of type sqlite.Connection
+    :param name: name of the generated data, e.g. ``serology_mapping``
+    :param version: version number
+    """
+    cursor = connection.cursor()
+    cursor.execute(
+        """CREATE TABLE IF NOT EXISTS data_versions (
+                name TEXT PRIMARY KEY,
+                version INTEGER NOT NULL
+        )"""
+    )
+    cursor.execute(
+        "INSERT OR REPLACE INTO data_versions VALUES (?, ?)", (name, version)
+    )
+    connection.commit()
+    cursor.close()
 
 
 def get_user_version(connection: sqlite3.Connection) -> int:
