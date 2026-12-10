@@ -298,19 +298,30 @@ class ARD:
     def v2_to_v3(self, v2_allele: str) -> str:
         return self.v2_handler.map_v2_to_v3(v2_allele)
 
-    def is_dq_heterodimer(self, name: str) -> bool:
-        """Is ``name`` a DQ heterodimer name, e.g. ``DQA05~DQ2`` or ``DQ2.5``?"""
-        return heterodimer.is_dq_heterodimer_name(self, name)
+    def is_dq_heterodimer(self, name: str, recognised_only: bool = True) -> bool:
+        """
+        Is ``name`` a DQ heterodimer name, e.g. ``DQA05~DQ2`` or ``DQ2.5``?
+
+        By default only the antigens in the 2026 WHO report are accepted.
+        Pass ``recognised_only=False`` to also accept trans pairs such as
+        ``DQA01~DQ2``.
+        """
+        return heterodimer.is_dq_heterodimer_name(self, name, recognised_only)
 
     def dq_heterodimer_to_glstring(
-        self, name: str, redux_type: VALID_REDUCTION_TYPE = "lgx"
+        self,
+        name: str,
+        redux_type: VALID_REDUCTION_TYPE = "lgx",
+        recognised_only: bool = True,
     ) -> str:
         """
         Expand a DQ heterodimer name to a DQA1~DQB1 GL String.
 
-        Eg: ``DQ2.5`` -> ``DQA1*05:01~DQB1*02:01``
+        Eg: ``DQ8.1`` -> ``DQA1*03:01~DQB1*03:02``
         """
-        return heterodimer.dq_heterodimer_to_glstring(self, name, redux_type)
+        return heterodimer.dq_heterodimer_to_glstring(
+            self, name, redux_type, recognised_only
+        )
 
     def dq_heterodimer_names(self, glstring: str, recognised_only: bool = True) -> list:
         """
