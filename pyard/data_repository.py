@@ -408,13 +408,32 @@ def _generate_antigen_specifities(db_connection, serology_mapping_df):
     db.save_antigen_specifities(db_connection, hats_final.to_dict())
 
 
+# Version of the rows written by generate_serology_mapping. Bump it whenever
+# those rows change, so a database cached by an earlier py-ard is rebuilt
+# rather than left with a mix of old and new names.
+#   0: not recorded, so built by a py-ard from before versions were kept
+#   2: DQA1 serology named DQA01-DQA06 (WHO 2026 report), was DQ01-DQ06
+SEROLOGY_MAPPING_VERSION = 2
+
+
+def is_serology_mapping_current(db_connection: sqlite3.Connection) -> bool:
+    """
+    Are the cached serology tables there and built by this version of py-ard?
+    """
+    return (
+        db.tables_exist(db_connection, ["serology_mapping", "antigen_specifities"])
+        and db.get_data_version(db_connection, "serology_mapping")
+        >= SEROLOGY_MAPPING_VERSION
+    )
+
+
 def generate_serology_mapping(
     db_connection: sqlite3.Connection,
     imgt_version: str,
     serology_mapping: SerologyMapping,
     redux_function,
 ):
-    if not db.tables_exist(db_connection, ["serology_mapping", "antigen_specifities"]):
+    if not is_serology_mapping_current(db_connection):
         df_sero = load_serology_mappings(imgt_version)
         df_sero["Locus*Allele"] = df_sero.concat_columns(["Locus", "Allele"])
 
@@ -498,6 +517,7 @@ def generate_serology_mapping(
                 sero_mapping[sero] = (None, None, serology_xx_mapping[sero])
 
         db.save_serology_mappings(db_connection, sero_mapping)
+        db.set_data_version(db_connection, "serology_mapping", SEROLOGY_MAPPING_VERSION)
 
 
 def generate_v2_to_v3_mapping(db_connection: sqlite3.Connection, imgt_version):
