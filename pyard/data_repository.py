@@ -49,7 +49,11 @@ from .misc import (
     get_3field_allele,
     number_of_fields,
 )
-from .serology import SerologyMapping, broad_splits_dna_mapping
+from .serology import (
+    SerologyMapping,
+    broad_splits_dna_mapping,
+    serology_prefix_by_locus,
+)
 from .simple_table import Table
 from .smart_sort import smart_sort_comparator
 
@@ -359,10 +363,18 @@ def to_serological_name(locus_name: str):
       A*1 -> A1
       ...
       DRB5*51 -> DR51
+      DQA1*05 -> DQA05
+
+    DQA1 specificities use the ``DQA`` prefix so they don't collide with the
+    DQB1-encoded ``DQ`` specificities (WHO Nomenclature Committee report,
+    Marsh et al. 2026, doi:10.1111/tan.70595, section 2.1).
+
     :param locus_name: DNA Locus Name
     :return: Serological equivalent
     """
     locus, sero_number = locus_name.split("*")
+    if locus in serology_prefix_by_locus:
+        return serology_prefix_by_locus[locus] + sero_number
     sero_locus = locus[:2]
     if sero_locus == "C":
         sero_locus = "Cw"
